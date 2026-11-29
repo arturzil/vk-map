@@ -246,7 +246,9 @@
     if (!rect.width) return;
     svgEl.querySelectorAll('.map-labels').forEach(n => n.remove());
 
-    const vb = svgEl.viewBox.baseVal;
+    if (!svgEl.dataset.vb0) svgEl.dataset.vb0 = svgEl.getAttribute('viewBox');
+    const [vx, vy, vw, vh] = svgEl.dataset.vb0.split(/\s+/).map(Number);
+    const vb = { x: vx, y: vy, width: vw, height: vh }; // исходная область просмотра, без расширения
     const fs = 12 / (rect.width / vb.width), h = fs * 2.1; // шрифт ~12px на экране
     const inv = svgEl.getScreenCTM().inverse();
     const items = Object.entries(buildingsData).map(([id, info]) => {
@@ -283,6 +285,10 @@
         Object.assign(i, { ax: cx, ay: i.minY, tx: Math.min(Math.max(cx, i.lx + fs), i.lx + i.w - fs), ty: i.ly + h });
       });
     }
+
+    // если подписи вышли за верхний край карты, расширяем область просмотра вверх (ширина и масштаб не меняются)
+    const pad = Math.max(0, vb.y - (Math.min(...items.map(i => i.ly)) - fs * 0.5));
+    svgEl.setAttribute('viewBox', `${vb.x} ${vb.y - pad} ${vb.width} ${vb.height + pad}`);
 
     const mk = (tag, attrs) => {
       const e = document.createElementNS(NS, tag);
