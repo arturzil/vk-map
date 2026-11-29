@@ -72,7 +72,7 @@
     .room-label.active { fill:#FFF; }
     .info-name { font-size:18px; font-weight:700; }
     .info-cat { font-size:13px; color:var(--muted); margin-bottom:8px; }
-    .info-row { padding:10px 0; border-top:1px solid var(--line); font-size:14px; }
+    .info-row { white-space:pre-line; padding:10px 0; border-top:1px solid var(--line); font-size:14px; }
     .info-row span { display:block; font-size:12px; color:var(--muted); margin-bottom:2px; }
     .info-row a { color:var(--accent); text-decoration:none; }
     @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
@@ -149,13 +149,6 @@
       shortLabel: "Павильон",
       floors: ["1"],
       svgFiles: { "1": "pav.svg" },
-      tenants: [] // заполняется из data.csv
-    },
-    "z3_0": {
-      title: "Магазин",
-      shortLabel: "Магазин",
-      floors: ["1"],
-      single: true, // точка без планировки
       tenants: [] // заполняется из data.csv
     },
     "z4": {
@@ -549,8 +542,8 @@
   // Подробности о заведении: пустые поля не показываются
   function detailsHTML(t) {
     return [
-      ['Описание', t.description],
-      ['Время работы', t.hours],
+      ['Описание', t.description && t.description.replace(/[ \t]{3,}/g, '\n')], // 3+ пробела подряд = перенос строки
+      ['Время работы', t.hours && t.hours.replace(/[ \t]{3,}/g, '\n')],
       ['Телефон', t.phone && `<a href="tel:${t.phone.replace(/[^\d+]/g, '')}">${t.phone}</a>`],
       ['Сайт', t.address && linkHTML(t.address)]
     ].filter(([, v]) => v).map(([k, v]) => `<div class="info-row"><span>${k}</span>${v}</div>`).join('');
