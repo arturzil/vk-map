@@ -77,6 +77,8 @@
     .info-row a { color:var(--accent); text-decoration:none; }
     @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
   </style>
+  <!-- VK Bridge: связь страницы с клиентом ВКонтакте -->
+  <script src="https://cdn.jsdelivr.net/npm/@vkontakte/vk-bridge@2.15.7/dist/browser.min.js"></script>
 </head>
 <body>
 
@@ -127,6 +129,9 @@
 </div>
 
 <script>
+  // Сообщаем ВКонтакте, что мини-приложение загрузилось (вне ВК страница работает как обычно)
+  try { if (window.vkBridge) vkBridge.send('VKWebAppInit', {}).catch(() => {}); } catch (e) {}
+
   // 1. БАЗА ЗДАНИЙ (привязка ID из karta.svg к адресам, этажам и арендаторам)
   // Проверьте соответствие z1..z6 вашим объектам в CorelDRAW
   const buildingsData = {
